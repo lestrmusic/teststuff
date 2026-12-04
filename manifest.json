@@ -1,0 +1,7 @@
+{
+"name": "my-ableton-extension",
+"author": "Your Name",
+"version": "1.0.0",
+"entry": "dist/extension.js",
+"minimumApiVersion": "1.0.0"
+}
