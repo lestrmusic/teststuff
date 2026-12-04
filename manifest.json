@@ -3,5 +3,5 @@
   "name": "My Custom Extension",
   "version": "1.0.0",
   "apiVersion": "1.0.0",
-  "main": "dist/extension.js"
+  "entry": "dist/extension.js"
 }
