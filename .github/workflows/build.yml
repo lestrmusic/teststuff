@@ -34,7 +34,16 @@ jobs:
         run: npx esbuild src/extension.ts --bundle --platform=node --format=cjs --outfile=dist/extension.js
 
       - name: Package .ablx file
-        run: npx ableton-extensions pack
+        run: |
+          node -e "
+            const fs = require('fs');
+            const path = require('path');
+            const { execFileSync } = require('child_process');
+            const pkg = JSON.parse(fs.readFileSync('./node_modules/@ableton-extensions/cli/package.json', 'utf8'));
+            const binRel = typeof pkg.bin === 'string' ? pkg.bin : Object.values(pkg.bin)[0];
+            const binPath = path.resolve('./node_modules/@ableton-extensions/cli', binRel);
+            execFileSync(process.execPath, [binPath, 'pack'], { stdio: 'inherit' });
+          "
 
       - name: Upload .ablx artifact
         uses: actions/upload-artifact@v4
