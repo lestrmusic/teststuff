@@ -1,44 +1,43 @@
 name: Build Ableton Extension (.ablx)
 
 on:
-push:
-branches: [ main, master ]
-workflow_dispatch: # Позволяет запускать сборку вручную кнопкой в GitHub
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
 
 jobs:
-build-ablx:
-runs-on: ubuntu-latest
+  build-ablx:
+    runs-on: ubuntu-latest
 
-steps:
-  - name: Checkout repository
-    uses: actions/checkout@v4
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-  - name: Setup Node.js
-    uses: actions/setup-node@v4
-    with:
-      node-version: '20'
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
 
-  - name: Check SDK archives in vendor/
-    run: |
-      if ! ls vendor/*.tgz 1> /dev/null 2>&1; then
-        echo "Ошибка: не найдены .tgz файлы SDK и CLI в папке vendor/"
-        exit 1
-      fi
+      - name: Check SDK archives in vendor/
+        run: |
+          if ! ls vendor/*.tgz 1> /dev/null 2>&1; then
+            echo "Ошибка: не найдены .tgz файлы SDK и CLI в папке vendor/"
+            exit 1
+          fi
 
-  - name: Install dependencies and local SDK packages
-    run: |
-      npm install
-      npm install ./vendor/*.tgz
+      - name: Install dependencies and local SDK packages
+        run: |
+          npm install
+          npm install --no-save ./vendor/*.tgz
 
-  - name: Bundle extension (esbuild)
-    run: npm run build
+      - name: Bundle extension with esbuild
+        run: npx esbuild src/extension.ts --bundle --platform=node --format=cjs --outfile=dist/extension.js
 
-  - name: Package .ablx via Ableton CLI
-    run: npm run package
+      - name: Package .ablx file
+        run: npx ableton-extensions pack
 
-  - name: Upload .ablx artifact
-    uses: actions/upload-artifact@v4
-    with:
-      name: ableton-extension-ablx
-      path: "**/*.ablx"
-      if-no-files-found: error
+      - name: Upload .ablx artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ableton-extension-ablx
+          path: "*.ablx"
