@@ -1,7 +1,7 @@
 {
-  "id": "com.lestr.custom-extension",
   "name": "My Custom Extension",
+  "author": "LESTR",
+  "entry": "dist/extension.js",
   "version": "1.0.0",
-  "apiVersion": "1.0.0",
-  "entry": "dist/extension.js"
+  "minimumApiVersion": "1.0.0"
 }
